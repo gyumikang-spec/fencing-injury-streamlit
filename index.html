@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>펜싱 부상 관리 시스템</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { box-sizing: border-box; }
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <header class="gradient-bg text-white p-4">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <h1 class="text-2xl font-bold">🏥 펜싱 부상 관리 시스템</h1>
+      <div class="text-sm opacity-80">스마트 재활 & 예방 시스템</div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 space-y-6">
+    <section class="bg-white rounded-lg card-shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">📝 부상 기록</h2>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">부상 부위</label>
+          <select id="injury-location" class="w-full border rounded p-2">
+            <option value="">선택하세요</option>
+            <option value="ankle">발목</option>
+            <option value="thigh">허벅지</option>
+            <option value="hamstring">햄스트링</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">운동 시간(분)</label>
+          <input type="number" id="exercise-duration" placeholder="예: 60" class="w-full border rounded p-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">발생 상황</label>
+          <textarea id="injury-description" rows="3" placeholder="부상이 발생한 상황을 기록하세요..." class="w-full border rounded p-2"></textarea>
+        </div>
+        <button onclick="recordInjury()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
+          💾 부상 기록하기
+        </button>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-lg card-shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">📋 최근 부상 이력</h2>
+      <div id="recent-injuries" class="space-y-3">
+        <div class="text-center text-gray-500">아직 기록이 없습니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // localStorage 기반 저장 기능
+    let injuryRecords = JSON.parse(localStorage.getItem('injuryRecords') || '[]');
+
+    function recordInjury() {
+      const location = document.getElementById('injury-location').value;
+      const duration = document.getElementById('exercise-duration').value;
+      const description = document.getElementById('injury-description').value;
+
+      if (!location || !duration || !description) {
+        alert('모든 항목을 입력해주세요.');
+        return;
+      }
+
+      const newRecord = {
+        id: Date.now(),
+        location,
+        duration,
+        description,
+        date: new Date().toLocaleString('ko-KR')
+      };
+
+      injuryRecords.unshift(newRecord);
+      localStorage.setItem('injuryRecords', JSON.stringify(injuryRecords));
+
+      document.getElementById('injury-location').value = '';
+      document.getElementById('exercise-duration').value = '';
+      document.getElementById('injury-description').value = '';
+
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const container = document.getElementById('recent-injuries');
+      if (injuryRecords.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500">아직 기록이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = injuryRecords
+        .slice(0, 5)
+        .map(r => `
+          <div class="border rounded p-3">
+            <div class="text-sm text-gray-500 mb-1">${r.date}</div>
+            <div class="font-medium">${r.location} (${r.duration}분)</div>
+            <p class="text-sm text-gray-700">${r.description}</p>
+          </div>
+        `)
+        .join('');
+    }
+
+    renderRecords();
+  </script>
+</body>
+</html>
